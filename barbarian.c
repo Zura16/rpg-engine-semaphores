@@ -1,7 +1,66 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <signal.h>
 #include <semaphore.h>
-#include <dungeon_info.h>
-#include <dungeon_settings.h>
+#include "dungeon_info.h"
+#include "dungeon_settings.h"
+#include <unistd.h>
+#include <sys/mman.h>
+#include <fcntl.h>
+
+//Declaring pointers to dungeon structure and semaphore.
+struct Dungeon *dungeon;
+sem_t *lever
+
+//To handle signal for combat and semaphore operations
+void Barbarian_signal(int signal) {
+	if (signal == DUNGEON_SIGNAL) {
+		int enemyHealth = dungeon->enemy.health;
+		dungeon->barbarian.attack = enemyHealth;
+		printf("Barbarian attacked with strength %d!\n", dungeon->barbarian.attack);
+	}
+	else if (signal == SEMAPHORE_SIGNAL) {
+		set_wait(lever);
+		print("Barbarian holding lever!\n");
+
+		int i = 0;
+		while (i < 4) {
+			if (dungeon->spoils[i] != '\0') {
+				i++;
+			} else {
+				usleep(100000);
+			}
+		}
+		sem_post(lever);
+		printf("Barbarian released lever!\n");
+	}
+
+}
+void signal_wrapper(int sign, siginfo_t *info, void *uncontext) {
+	(void)info;
+	(void)uncontext;
+	Barbarian_signal(sign);
+}
+int main() {
+	int sm_fd = sm_open(dungeon_sm_name, 0_RDWR, 0666);
+	if (sm_fd == -1) {
+		perror("sm_open failed");
+		exit(1);
+	}
+
+	dungeon = mmap(NULL, sizeof(struct Dungeon), PROT_READ|PROT_WRITE, MAP_SHARED, sm_fd, 0);
+	lever = sem_open(dungeon_lever_one, 0_RDWR);
+ 
+
+
+
+
+
+
+
+
+
+
+
 
 
