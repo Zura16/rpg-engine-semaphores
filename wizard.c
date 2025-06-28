@@ -27,3 +27,24 @@ void decode_spell() {
 	dungeon->wizard.speell[i-1] = '\0';
 }
 
+void wizard_signal_handling(int sign) {
+	if(sig == DUNGEON_SIGNAL) {
+		decode_spell();
+		printf("Wizard decoded: %s\n", dungeon->wizard.spell);
+	}
+	else {
+		sem_wait(lever);
+		printf("Wizard holding lever!\n");
+
+		int i = 0;
+		while (i<4) {
+			if (dungeon->spoils[i] != '\0') {
+				i++;
+			} else {
+				usleep(100000);
+		}
+		sem_post(lever);
+		printf("Wizard released lever!\n");
+	}
+}
+
