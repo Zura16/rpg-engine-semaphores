@@ -48,3 +48,9 @@ void wizard_signal_handling(int sign) {
 	}
 }
 
+void signal_wrapper(int sign, siginfo_t *info, void *ucontext) {
+	(void)info;
+	(void)ucontext;
+	wizard_signal_handling(sign);
+}
+
