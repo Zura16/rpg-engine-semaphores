@@ -60,8 +60,18 @@ int main() {
 	
 	lever = sem_open(dungeon_lever_two, 0_RDWR);
 
+	struct sigaction sa = {
+		.sa_sigaction = handler_wrapper,
+		.sa_flags = SA_SIGINFO
+	};
+	sigaction(DUNGEON_SIGNAL, &sa, NULL);
+	sigaction(SEMAPHORE_SIGNAL, &sa, NULL);
 
+	while(dungeon->running) {
+		pause();
+	}
 
-
+	munmap(dungeon, sizeof(struct Dungeon));
+	close(sm_fd);
 	return 0;
 }
