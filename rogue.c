@@ -20,3 +20,15 @@ void rogue_picking_lock() {
 	}
 }
 
+void treasure_collection() {
+	for(int i = 0; i<4; i++) {
+		while(dungeon->treasure[i] == '\0') {
+			usleep(100000);
+		}
+
+		char item = dungeon->treasure[i];
+		dungeon->spoils[i]=item;
+		printf("rogue collected %c!\n", dungeon->spoils[i]);
+	}
+}
+
