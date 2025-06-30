@@ -7,6 +7,6 @@
 #include <semaphore.h>
 #include "dungeon_info.h"
 
-extern void Run_Dungeon(pid_t wizard, pid_t rogue, pid_t barbarian);
+extern void RunDungeon(pid_t wizard, pid_t rogue, pid_t barbarian);
 
 
