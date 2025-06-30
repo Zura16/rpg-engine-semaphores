@@ -32,3 +32,9 @@ void treasure_collection() {
 	}
 }
 
+void signal_wrapper(int sign, siginfo_t *info, void *ucontext) {
+	(void)info;
+	(void)ucontext;
+	rogue_signal_handling(sign);
+}
+
