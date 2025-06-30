@@ -5,3 +5,18 @@
 #include "dungeon_info.h"
 #include "dungeon_settings.h"
 
+struct Dungeon *dungeon;
+
+void rogue_picking_lock() {
+	float low = 0.0, high = MAX_PICK_ANGLE;
+	while(low <= high) {
+		fload middle = (low + high) / 2;
+		dungeon->rogue.pick = middle;
+		usleep(TIME_BETWEEN_ROGUE_TICKS);
+
+		if(dungeon->trap.direction == 'u') low = middle + LOCK_THRESHOLD;
+		else if(dungeon->trap.direction == 'd') high = middle - LOCK_THRESHOLD;
+		else break;
+	}
+}
+
