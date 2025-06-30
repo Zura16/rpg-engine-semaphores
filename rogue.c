@@ -42,3 +42,18 @@ int main() {
 	int sm_fd = sm_open(dungeon_sm_name, 0_RDWR, 0666);
 	dungeon = mmap(NULL, sizeof(struct Dungeon), PROT_READ| PROT_WRITE, MAP_SHARED, sm_fd, 0);
 
+	struct sigaction sa = {
+		.sa_sigaction = handler_wrapper,
+		.sa_flags = SA_SIGINFO
+	};
+	sigaction(DUNGEON_SIGNAL, &sa, NULL);
+	sigaction(SEMAPHORE_SIGNAL, &SA, NULL);
+
+	while(dungeon->running) {
+		pause();
+	}
+
+	munmap(dungeon, sizeof(struct Dungeon));
+	close(sm_fd);
+	return 0;
+}
