@@ -42,14 +42,14 @@ void signal_wrapper(int sign, siginfo_t *info, void *uncontext) {
 	Barbarian_signal(sign);
 }
 int main() {
-	int sm_fd = sm_open(dungeon_sm_name, 0_RDWR, 0666);
+	int sm_fd = sm_open(dungeon_sm_name, O_RDWR, 0666);
 	if (sm_fd == -1) {
 		perror("sm_open failed");
 		exit(1);
 	}
 
 	dungeon = mmap(NULL, sizeof(struct Dungeon), PROT_READ|PROT_WRITE, MAP_SHARED, sm_fd, 0);
-	lever = sem_open(dungeon_lever_one, 0_RDWR);
+	lever = sem_open(dungeon_lever_one, O_RDWR);
 
 	struct sigaction sa = {
 		.sa_sigaction = handler_wrapper,
