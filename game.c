@@ -31,4 +31,7 @@ int main() {
 	pid_t rogue =fork();
 	if(rogue == 0) execl("./rogue", "rogue", NULL);
 
-	
+
+	sleep(1);
+	RunDungeon(wizard, rogue, barbarian);
+
