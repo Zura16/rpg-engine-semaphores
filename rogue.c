@@ -34,7 +34,7 @@ void treasure_collection() {
 
 void rogue_signal_handling(sign) {
 	if(sign == DUNGEON_SIGNAL) rogue_picking_lock();
-	else if(sig == SEMAPHORE_SIGNAL) treasure_collection();
+	else if(sign == SEMAPHORE_SIGNAL) treasure_collection();
 }
 
 
