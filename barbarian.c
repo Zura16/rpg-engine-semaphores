@@ -52,7 +52,7 @@ int main() {
 	lever = sem_open(dungeon_lever_one, O_RDWR);
 
 	struct sigaction sa = {
-		.sa_sigaction = handler_wrapper,
+		.sa_sigaction = signal_wrapper,
 		.sa_flags = SA_SIGINFO
 	};
 
