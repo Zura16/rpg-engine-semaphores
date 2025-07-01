@@ -17,7 +17,7 @@ int main() {
 
 	int shm_fd = shm_open(dungeon_shm_name, O_CREAT|O_RDWR, 0660);
 	ftruncate(shm_fd, sizeof(struct Dungeon));
-	struct Dungeon *dungeon = mmap(NULL, sizeof(struct Dungeon),PROT_READ|PROT_WRITE, MAP_SHARED, sm_fd, 0);
+	struct Dungeon *dungeon = mmap(NULL, sizeof(struct Dungeon),PROT_READ|PROT_WRITE, MAP_SHARED, shm_fd, 0);
 	dungeon->running = true;
 
 	sem_t *lever1 = sem_open(dungeon_lever_one, O_CREAT, 0660, 1);
