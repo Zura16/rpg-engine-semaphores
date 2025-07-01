@@ -42,3 +42,8 @@ int main() {
 	kill(barbarian, SIGTERM);
 	kill(wizard, SIGTERM);
 	kill(rogue, SIGTERM);
+
+	waitpid(barbarian, NULL, 0):
+	waitpid(wizard, NULL, 0);
+	waitpid(rogue, NULL, 0);
+
