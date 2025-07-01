@@ -15,8 +15,8 @@ int main() {
 	sem_unlink(dungeon_lever_one);
 	sem_unlink(dungeon_lever_two);
 
-	int sm_fd = shm_open(dungeon_sm_name, O_CREAT|O_RDWR, 0660);
-	ftruncate(sm_fd, sizeof(struct Dungeon);
+	int shm_fd = shm_open(dungeon_shm_name, O_CREAT|O_RDWR, 0660);
+	ftruncate(shm_fd, sizeof(struct Dungeon));
 	struct Dungeon *dungeon = mmap(NULL, sizeof(struct Dungeon),PROT_READ|PROT_WRITE, MAP_SHARED, sm_fd, 0);
 	dungeon->running = true;
 
@@ -53,8 +53,8 @@ int main() {
 	sem_unlink(dungeon_lever_one);
 	sem_unlink(dungeon_lever_two);
 	munmap(dungeon, sizeof(struct Dungeon));
-	close(sm_fd);
-	sm_unlink(dungeon_sm_name);
+	close(shm_fd);
+	shm_unlink(dungeon_shm_name);
 
 	printf("Dungeon cleared successfully");
 	return 0;
