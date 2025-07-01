@@ -64,6 +64,6 @@ int main() {
 	}
 
 	munmap(dungeon, sizeof(struct Dungeon));
-	close(sm_fd);
+	close(shm_fd);
 	return 0;
 }
