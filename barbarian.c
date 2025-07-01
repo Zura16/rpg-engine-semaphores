@@ -13,7 +13,7 @@ struct Dungeon *dungeon;
 sem_t *lever
 
 //To handle signal for combat and semaphore operations
-void Barbarian_signal(int signal) {
+void Barbarian_signal_handling(int signal) {
 	if (signal == DUNGEON_SIGNAL) {
 		int enemyHealth = dungeon->enemy.health;
 		dungeon->barbarian.attack = enemyHealth;
@@ -39,7 +39,7 @@ void Barbarian_signal(int signal) {
 void signal_wrapper(int sign, siginfo_t *info, void *uncontext) {
 	(void)info;
 	(void)uncontext;
-	Barbarian_signal(sign);
+	Barbarian_signal_handling(sign);
 }
 int main() {
 	int sm_fd = sm_open(dungeon_sm_name, O_RDWR, 0666);
@@ -67,16 +67,3 @@ int main() {
 	close(sm_fd);
 	return 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
