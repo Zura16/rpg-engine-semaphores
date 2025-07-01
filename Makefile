@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -WALL -Wextra -pedantic
+CFLAGS = -Wall -Wextra -pedantic
 LDFLAGS = -lrt -pthread
 
 all: game barbarian wizard rogue
