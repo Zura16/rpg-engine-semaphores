@@ -32,7 +32,7 @@ void wizard_signal_handling(int sign) {
 		decode_spell();
 		printf("Wizard decoded: %s\n", dungeon->wizard.spell);
 	}
-	else {
+	else if(sign == SEMAPHORE_SIGNAL) {
 		sem_wait(lever);
 		printf("Wizard holding lever!\n");
 
