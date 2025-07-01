@@ -10,7 +10,7 @@
 
 //Declaring pointers to dungeon structure and semaphore.
 struct Dungeon *dungeon;
-sem_t *lever
+sem_t *lever;
 
 //To handle signal for combat and semaphore operations
 void Barbarian_signal_handling(int signal) {
@@ -20,8 +20,8 @@ void Barbarian_signal_handling(int signal) {
 		printf("Barbarian attacked with strength %d!\n", dungeon->barbarian.attack);
 	}
 	else if (signal == SEMAPHORE_SIGNAL) {
-		set_wait(lever);
-		print("Barbarian holding lever!\n");
+		sem_wait(lever);
+		printf("Barbarian holding lever!\n");
 
 		int i = 0;
 		while (i < 4) {
@@ -48,7 +48,7 @@ int main() {
 		exit(1);
 	}
 
-	dungeon = mmap(NULL, sizeof(struct Dungeon), PROT_READ|PROT_WRITE, MAP_SHARED, sm_fd, 0);
+	dungeon = mmap(NULL, sizeof(struct Dungeon), PROT_READ|PROT_WRITE, MAP_SHARED, shm_fd, 0);
 	lever = sem_open(dungeon_lever_one, O_RDWR);
 
 	struct sigaction sa = {
