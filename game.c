@@ -35,3 +35,7 @@ int main() {
 	sleep(1);
 	RunDungeon(wizard, rogue, barbarian);
 
+	while(dungeon->spoils[3] == '\0') {
+		usleep(100000);
+	}
+
