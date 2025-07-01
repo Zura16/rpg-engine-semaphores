@@ -43,7 +43,7 @@ int main() {
 	dungeon = mmap(NULL, sizeof(struct Dungeon), PROT_READ| PROT_WRITE, MAP_SHARED, sm_fd, 0);
 
 	struct sigaction sa = {
-		.sa_sigaction = handler_wrapper,
+		.sa_sigaction = signal_wrapper,
 		.sa_flags = SA_SIGINFO
 	};
 	sigaction(DUNGEON_SIGNAL, &sa, NULL);
