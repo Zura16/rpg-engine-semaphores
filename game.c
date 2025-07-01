@@ -22,3 +22,13 @@ int main() {
 	sem_t *lever1 = sem_open(dungeon_lever_one, O_CREAT, 0660, 1);
 	sem_t *lever2 = sem_open(dungeon_lever_two, O_CREAT, 0660, 1);
 
+	pid_t barbarian = fork();
+	if(barbarian == 0) execl("./barbarian", "barbarian", NULL);
+
+	pid_t wizard = fork();
+	if(wizard == 0) execl("./wizard", "wizard", NULL);
+
+	pid_t rogue =fork();
+	if(rogue == 0) execl("./rogue", "rogue", NULL);
+
+	
