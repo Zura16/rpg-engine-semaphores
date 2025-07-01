@@ -47,3 +47,11 @@ int main() {
 	waitpid(wizard, NULL, 0);
 	waitpid(rogue, NULL, 0);
 
+	sem_close(lever1);
+	sem_close(lever2);
+	sem_unlink(dungeon_lever_one);
+	sem_unlink(dungeon_lever_two);
+	munmap(dungeon, sizeof(struct Dungeon));
+	close(sm_fd);
+	sm_unlink(dungeon_sm_name);
+
