@@ -14,8 +14,11 @@ int main() {
 	sem_unlink(dungeon_lever_one);
 	sem_unlink(dungeon_lever_two);
 
-	int sm_fd = sm_open(dungeon_sm_name, 0_CREAT|0_RDWR, 0660);
+	int sm_fd = sm_open(dungeon_sm_name, O_CREAT|O_RDWR, 0660);
 	ftruncate(sm_fd, sozeof(struct Dungeon);
 	struct Dungeon *dungeon = mmap(NULL, sizeof(struct Dungeon),PROT_READ|PROT_WRITE, MAP_SHARED, sm_fd, 0);
 	dungeon->running = true;
+
+	sem_t *lever1 = sem_open(dungeon_lever_one, O_CREAT, 0660, 1);
+	sem_t *lever2 = sem_open(dungeon_lever_two, O_CREAT, 0660, 1);
 
