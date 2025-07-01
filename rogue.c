@@ -10,7 +10,7 @@ struct Dungeon *dungeon;
 void rogue_picking_lock() {
 	float low = 0.0, high = MAX_PICK_ANGLE;
 	while(low <= high) {
-		fload middle = (low + high) / 2;
+		float middle = (low + high) / 2;
 		dungeon->rogue.pick = middle;
 		usleep(TIME_BETWEEN_ROGUE_TICKS);
 
@@ -40,14 +40,14 @@ void signal_wrapper(int sign, siginfo_t *info, void *ucontext) {
 
 int main() {
 	int shm_fd = shm_open(dungeon_shm_name, O_RDWR, 0666);
-	dungeon = mmap(NULL, sizeof(struct Dungeon), PROT_READ| PROT_WRITE, MAP_SHARED, sm_fd, 0);
+	dungeon = mmap(NULL, sizeof(struct Dungeon), PROT_READ| PROT_WRITE, MAP_SHARED, shm_fd, 0);
 
 	struct sigaction sa = {
 		.sa_sigaction = signal_wrapper,
 		.sa_flags = SA_SIGINFO
 	};
 	sigaction(DUNGEON_SIGNAL, &sa, NULL);
-	sigaction(SEMAPHORE_SIGNAL, &SA, NULL);
+	sigaction(SEMAPHORE_SIGNAL, &sa, NULL);
 
 	while(dungeon->running) {
 		pause();
