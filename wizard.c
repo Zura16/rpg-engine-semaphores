@@ -14,7 +14,7 @@ void decode_spell() {
 	int key = dungeon->barrier.spell[0] % 26;
 	int i = 1;
 
-	while (i < SPELL_BUFFER_SIZE - 1 && dungeon->barrier.spell[i]; i++)  {
+	for (i = 1; i <  SPELL_BUFFER_SIZE - 1 && dungeon->barrier.spell[i]; i++)  {
 		char ch = dungeon->barrier.spell[i];
 		if (isalpha(ch)) {
 			char base = isupper(ch) ? 'A' : 'a';
@@ -24,11 +24,11 @@ void decode_spell() {
 			dungeon->wizard.spell[i-1] = ch;
 		}
 	}
-	dungeon->wizard.speell[i-1] = '\0';
+	dungeon->wizard.spell[i-1] = '\0';
 }
 
 void wizard_signal_handling(int sign) {
-	if(sig == DUNGEON_SIGNAL) {
+	if(sign == DUNGEON_SIGNAL) {
 		decode_spell();
 		printf("Wizard decoded: %s\n", dungeon->wizard.spell);
 	}
@@ -42,6 +42,7 @@ void wizard_signal_handling(int sign) {
 				i++;
 			} else {
 				usleep(100000);
+			}
 		}
 		sem_post(lever);
 		printf("Wizard released lever!\n");
@@ -56,7 +57,7 @@ void signal_wrapper(int sign, siginfo_t *info, void *ucontext) {
 
 int main() {
 	int shm_fd = shm_open(dungeon_shm_name, O_RDWR, 0666);
-	dungeon = mmap(NULL, sizeof(struct Dungeon), PROT_READ | PROT_WRITE, MAP_SHARED, sm_fd, 0);
+	dungeon = mmap(NULL, sizeof(struct Dungeon), PROT_READ | PROT_WRITE, MAP_SHARED, shm_fd, 0);
 
 	lever = sem_open(dungeon_lever_two, O_RDWR);
 
