@@ -42,9 +42,9 @@ void signal_wrapper(int sign, siginfo_t *info, void *uncontext) {
 	Barbarian_signal_handling(sign);
 }
 int main() {
-	int sm_fd = sm_open(dungeon_sm_name, O_RDWR, 0666);
-	if (sm_fd == -1) {
-		perror("sm_open failed");
+	int shm_fd = shm_open(dungeon_shm_name, O_RDWR, 0666);
+	if (shm_fd == -1) {
+		perror("shm_open failed");
 		exit(1);
 	}
 
@@ -63,7 +63,7 @@ int main() {
 		pause();
 	}
 
-	munmap(dungeon, sizeod(struct Dungeon));
+	munmap(dungeon, sizeof(struct Dungeon));
 	close(sm_fd);
 	return 0;
 }
