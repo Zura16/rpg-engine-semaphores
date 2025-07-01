@@ -39,3 +39,6 @@ int main() {
 		usleep(100000);
 	}
 
+	kill(barbarian, SIGTERM);
+	kill(wizard, SIGTERM);
+	kill(rogue, SIGTERM);
