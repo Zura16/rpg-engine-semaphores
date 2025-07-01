@@ -39,7 +39,7 @@ void signal_wrapper(int sign, siginfo_t *info, void *ucontext) {
 }
 
 int main() {
-	int sm_fd = sm_open(dungeon_sm_name, 0_RDWR, 0666);
+	int sm_fd = sm_open(dungeon_sm_name, O_RDWR, 0666);
 	dungeon = mmap(NULL, sizeof(struct Dungeon), PROT_READ| PROT_WRITE, MAP_SHARED, sm_fd, 0);
 
 	struct sigaction sa = {
