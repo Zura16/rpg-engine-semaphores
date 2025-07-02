@@ -1,3 +1,4 @@
+
 //Rogue: Deals with picking lock, collection of treasure and handles trap disarming
 #include <stdio.h>
 #include <sys/mman.h>
