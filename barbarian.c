@@ -1,3 +1,4 @@
+
 //Barbarian character process - handles lever operations along with combat mechanics.
 #include <stdio.h>
 #include <stdlib.h>
