@@ -15,12 +15,12 @@ void rogue_picking_lock() {
 		dungeon->rogue.pick = middle;
 		usleep(TIME_BETWEEN_ROGUE_TICKS);
 
-		if(dungeon->trap.direction=='-') {
+		if(fabs(high-low)<LOCK_THRESHOLD)||dungeon->trap.direction=='-') {
 			break;
 		}
 		else if(dungeon->trap.direction == 'u') low = middle + LOCK_THRESHOLD;
 		else if(dungeon->trap.direction == 'd') high = middle - LOCK_THRESHOLD;
-		
+
 	}
 }
 
