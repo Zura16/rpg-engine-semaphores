@@ -2,6 +2,7 @@
 #include <sys/mman.h>
 #include <fcntl.h>
 #include <semaphore.h>
+#include <math.h>
 #include "dungeon_info.h"
 #include "dungeon_settings.h"
 
@@ -14,7 +15,8 @@ void rogue_picking_lock() {
 		dungeon->rogue.pick = middle;
 		usleep(TIME_BETWEEN_ROGUE_TICKS);
 
-		if(dungeon->trap.direction == 'u') low = middle + LOCK_THRESHOLD;
+		if(fabs(dungeon->rogue.pick - dungeon->trap.value) < LOCK_THRESHOLD)
+		else if(dungeon->trap.direction == 'u') low = middle + LOCK_THRESHOLD;
 		else if(dungeon->trap.direction == 'd') high = middle - LOCK_THRESHOLD;
 		else break;
 	}
