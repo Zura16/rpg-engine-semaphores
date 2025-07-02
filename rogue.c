@@ -14,19 +14,18 @@ struct Dungeon *dungeon;
 // Binary search algorithm to pick the lock.
 void rogue_picking_lock() {
 	float low = 0.0, high = MAX_PICK_ANGLE;
-	while(low <= high) {
-		float middle = (low + high) / 2;
+	while(1) {
+		float middle = (low + high) / 2.0;
 		dungeon->rogue.pick = middle;
 		usleep(TIME_BETWEEN_ROGUE_TICKS); // Removed Direction
 
 		//Using fabs to compare how close high and low are.
 		//Adjusting search based on feedback
-		if(fabs(high-low)<LOCK_THRESHOLD||dungeon->trap.direction=='-') {
-			break; //if succeeds
-		}
-		else if(dungeon->trap.direction == 'u') low = middle + LOCK_THRESHOLD;
+		if(dungeon->trap.direction=='u') low = middle + LOCK_THRESHOLD;
 		else if(dungeon->trap.direction == 'd') high = middle - LOCK_THRESHOLD;
-
+		else if(dungeon->trap.direction == '-') {
+			break;
+		}
 	}
 }
 
