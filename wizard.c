@@ -1,3 +1,4 @@
+
 //Wizard character process - handles the decoding of spell and lever operations.
 #include <stdio.h>
 #include <string.h>
