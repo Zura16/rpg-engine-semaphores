@@ -1,3 +1,4 @@
+
 /*I used the help of stack over flow, geeks for geeks and bro code on youtube to get through some of the mejor functions and stuff in C as I am not extremely familiar with the language and am still learning.
 Questions:
 1. In what order should you perform actions to  create Shared memory?
