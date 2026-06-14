@@ -198,7 +198,7 @@
     activateCard('barbarian');
     setCharStatus('barbarian', 'active', 'Engaging enemy!');
 
-    narrate(`⚔️ <strong>Stage 1 — Enemy Encounter!</strong><br/>The Barbarian reads the dragon's HP from shared memory, calculates attack damage, and writes it back. The game process uses <code>kill(pid, SIGUSR1)</code> to signal the Barbarian to act.`);
+    narrate(`<strong>Stage 1 — Enemy Encounter!</strong><br/>The Barbarian reads the dragon's HP from shared memory, calculates attack damage, and writes it back. The game process uses <code>kill(pid, SIGUSR1)</code> to signal the Barbarian to act.`);
 
     ipcLog('fork', `game.c: fork() → Barbarian PID ${pids.barbarian}`);
     await adealy(400);
@@ -246,13 +246,13 @@
       flashValue('shm-enemy-hp');
       $('#enemy-hp-val').textContent = enemyHP;
       $('#enemy-arena-hp').style.width = (enemyHP / 120 * 100) + '%';
-      ipcLog('action', `🐉 Dragon takes ${dmg} damage! HP: ${enemyHP}/120`);
+      ipcLog('action', `Dragon takes ${dmg} damage! HP: ${enemyHP}/120`);
       await adealy(500);
     }
 
     ipcLog('signal', `Barbarian sends SIGUSR2 to parent — enemy defeated!`);
     setCharStatus('barbarian', 'done', 'Enemy slain ✓');
-    narrate(`⚔️ The Barbarian fells the dragon! The party advances deeper into the dungeon…`);
+    narrate(`The Barbarian fells the dragon! The party advances deeper into the dungeon…`);
     await adealy(600);
   }
 
@@ -268,7 +268,7 @@
     const encrypted = 'RSHQ VHVDPH';
     const decrypted = 'OPEN SESAME';
 
-    narrate(`🔮 <strong>Stage 2 — Magic Barrier!</strong><br/>A cipher-locked barrier blocks the path. The Wizard reads the encrypted text from shared memory, applies a Caesar cipher shift of ${shift}, and writes the decoded password back.`);
+    narrate(`<strong>Stage 2 — Magic Barrier!</strong><br/>A cipher-locked barrier blocks the path. The Wizard reads the encrypted text from shared memory, applies a Caesar cipher shift of ${shift}, and writes the decoded password back.`);
 
     ipcLog('signal', `kill(${pids.wizard}, SIGUSR1) — Wizard, decode the barrier!`);
     await adealy(500);
@@ -303,7 +303,7 @@
     await adealy(400);
     ipcLog('signal', `Wizard sends SIGUSR2 to parent — barrier decoded!`);
     setCharStatus('wizard', 'done', 'Barrier opened ✓');
-    narrate(`🔮 <em>"${decoded}"</em> — The magic barrier dissolves! The passage is clear.`);
+    narrate(`<em>"${decoded}"</em> — The magic barrier dissolves! The passage is clear.`);
     await adealy(600);
   }
 
@@ -318,7 +318,7 @@
     const target = 37 + Math.floor(Math.random() * 50); // 37-86
     $('#lock-target').textContent = '???';
 
-    narrate(`🗝️ <strong>Stage 3 — Lock Trap!</strong><br/>A combination lock guards the door. The Rogue uses binary search — writing guesses to shared memory and reading the response (too high / too low / correct). Target is hidden!`);
+    narrate(`<strong>Stage 3 — Lock Trap!</strong><br/>A combination lock guards the door. The Rogue uses binary search — writing guesses to shared memory and reading the response (too high / too low / correct). Target is hidden!`);
 
     ipcLog('signal', `kill(${pids.rogue}, SIGUSR1) — Rogue, pick the lock!`);
     await adealy(500);
@@ -375,12 +375,12 @@
     }
 
     $('#lock-target').textContent = target;
-    $('#lock-icon').textContent = '🔓';
+    $('#lock-icon').textContent = '';
     $('#lock-icon').classList.add('unlocked');
-    ipcLog('action', `🔓 Lock picked in ${attempts} attempts! Target was ${target}`);
+    ipcLog('action', `Lock picked in ${attempts} attempts! Target was ${target}`);
     ipcLog('signal', `Rogue sends SIGUSR2 to parent — trap disarmed!`);
     setCharStatus('rogue', 'done', 'Lock picked ✓');
-    narrate(`🗝️ The Rogue cracks the lock in <strong>${attempts} binary search steps</strong>! Target: ${target}. The way forward is open.`);
+    narrate(`The Rogue cracks the lock in <strong>${attempts} binary search steps</strong>! Target: ${target}. The way forward is open.`);
     await adealy(600);
   }
 
@@ -407,7 +407,7 @@
     showPanel(3);
     deactivateCards();
 
-    narrate(`💎 <strong>Stage 4 — The Treasure Room!</strong><br/>A massive door requires two levers held simultaneously. The Barbarian and Wizard each call <code>sem_wait()</code> on a named semaphore. Once both levers are held (semaphores decremented to 0), the Rogue slips through to claim the treasure.`);
+    narrate(`<strong>Stage 4 — The Treasure Room!</strong><br/>A massive door requires two levers held simultaneously. The Barbarian and Wizard each call <code>sem_wait()</code> on a named semaphore. Once both levers are held (semaphores decremented to 0), the Rogue slips through to claim the treasure.`);
 
     ipcLog('sem', `sem_open("/dungeon_door", O_CREAT, 0644, 1) × 2`);
     await adealy(600);
@@ -454,13 +454,13 @@
     setCharStatus('rogue', 'active', 'Grabbing treasure!');
     ipcLog('signal', `kill(${pids.rogue}, SIGUSR1) — Get the treasure!`);
     await adealy(500);
-    $('#sem-rogue-status').textContent = '🗝️ Rogue entering treasure room…';
+    $('#sem-rogue-status').textContent = 'Rogue entering treasure room…';
     await adealy(600);
 
     // Treasure appears
     $('#treasure-chest').classList.add('visible');
-    ipcLog('action', `🗝️ Rogue collects the treasure! 💎`);
-    $('#sem-rogue-status').textContent = '🗝️ Rogue has the treasure! 💎';
+    ipcLog('action', `Rogue collects the treasure! `);
+    $('#sem-rogue-status').textContent = 'Rogue has the treasure! ';
     await adealy(600);
 
     // Rogue signals sem_post
@@ -481,7 +481,7 @@
 
     // Mark all stages complete
     setMapStage(4);
-    narrate(`💎 <strong>Victory!</strong> The Rogue secures the treasure. Both levers are released (<code>sem_post</code>) and all child processes signal completion to the parent.`);
+    narrate(` <strong>Victory!</strong> The Rogue secures the treasure. Both levers are released (<code>sem_post</code>) and all child processes signal completion to the parent.`);
     await adealy(600);
 
     // Cleanup
@@ -491,7 +491,7 @@
     await adealy(300);
     ipcLog('sys', `Parent: waitpid() — reaping child processes`);
     await adealy(300);
-    ipcLog('sys', `🏆 All resources freed. Dungeon complete!`);
+    ipcLog('sys', ` All resources freed. Dungeon complete!`);
   }
 
   // ═══════════════ VICTORY ═══════════════
@@ -500,7 +500,7 @@
     overlay.className = 'victory-overlay';
     overlay.innerHTML = `
       <div class="victory-content">
-        <div class="victory-icon">🏆</div>
+        <div class="victory-icon"></div>
         <div class="victory-title">Dungeon Complete!</div>
         <div class="victory-sub">All stages cleared. IPC mechanisms demonstrated successfully.</div>
         <button class="victory-close" onclick="this.closest('.victory-overlay').remove()">Continue</button>
@@ -641,7 +641,7 @@
       $('#shm-decoded').textContent = '""';
 
       // Reset lock panel
-      $('#lock-icon').textContent = '🔒';
+      $('#lock-icon').textContent = '';
       $('#lock-icon').classList.remove('unlocked');
       $('#lock-target').textContent = '???';
       $('#shm-guess').textContent = '—';
@@ -669,7 +669,7 @@
       $('#sem-val-0').classList.remove('zero');
       $('#sem-val-1').textContent = '1';
       $('#sem-val-1').classList.remove('zero');
-      $('#sem-rogue-status').textContent = '🗝️ Rogue waiting outside…';
+      $('#sem-rogue-status').textContent = 'Rogue waiting outside…';
 
       // Reset IPC log
       const log = $('#ipc-log');
