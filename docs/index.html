@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive RPG Dungeon Adventure Visualizer — A modular multi-process RPG engine using POSIX IPC and semaphores." />
+  <title>⚔️ RPG Engine — Dungeon Adventure Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Cinzel:wght@400;600;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated background particles -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- ═══════════════ HERO SECTION ═══════════════ -->
+  <header class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="hero-badge">POSIX IPC &bull; Shared Memory &bull; Semaphores</div>
+      <h1 class="hero-title">
+        <span class="title-icon">⚔️</span>
+        <span class="title-text">RPG Engine</span>
+      </h1>
+      <p class="hero-subtitle">A modular multi-process dungeon crawler built on Linux with<br/>
+        <span class="highlight">fork &amp; exec</span>,
+        <span class="highlight">POSIX signals</span>, and
+        <span class="highlight">semaphore synchronization</span>
+      </p>
+      <div class="hero-actions">
+        <button id="btn-run" class="btn btn-primary" onclick="app.runDungeon()">
+          <span class="btn-icon">▶</span> Run Dungeon
+        </button>
+        <button id="btn-step" class="btn btn-secondary" onclick="app.stepThrough()">
+          <span class="btn-icon">⏭</span> Step Through
+        </button>
+        <button id="btn-reset" class="btn btn-ghost" onclick="app.reset()">
+          <span class="btn-icon">↺</span> Reset
+        </button>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <span>Scroll to explore</span>
+      <div class="scroll-arrow">▼</div>
+    </div>
+  </header>
+
+  <!-- ═══════════════ CHARACTER CARDS ═══════════════ -->
+  <section class="section characters-section" id="characters">
+    <div class="container">
+      <h2 class="section-title">
+        <span class="section-icon">👥</span> The Party
+        <span class="section-line"></span>
+      </h2>
+      <p class="section-desc">Three forked child processes, each executing their own binary via <code>execl()</code></p>
+      <div class="character-grid">
+        <!-- Barbarian -->
+        <div class="char-card barbarian" id="card-barbarian">
+          <div class="char-glow"></div>
+          <div class="char-pid">PID: <span id="pid-barbarian">---</span></div>
+          <div class="char-avatar">⚔️</div>
+          <h3 class="char-name">Barbarian</h3>
+          <div class="char-role">Tank &bull; Melee DPS</div>
+          <div class="char-stats">
+            <div class="stat">
+              <span class="stat-label">HP</span>
+              <div class="stat-bar"><div class="stat-fill hp-fill" id="hp-barbarian" style="width:100%"></div></div>
+              <span class="stat-val" id="hpval-barbarian">100</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">ATK</span>
+              <div class="stat-bar"><div class="stat-fill atk-fill" id="atk-barbarian" style="width:85%"></div></div>
+              <span class="stat-val">85</span>
+            </div>
+          </div>
+          <div class="char-ability">
+            <span class="ability-label">Ability:</span> Read enemy HP from shared memory, write attack damage
+          </div>
+          <div class="char-status" id="status-barbarian">
+            <span class="status-dot idle"></span> Waiting at camp
+          </div>
+        </div>
+
+        <!-- Wizard -->
+        <div class="char-card wizard" id="card-wizard">
+          <div class="char-glow"></div>
+          <div class="char-pid">PID: <span id="pid-wizard">---</span></div>
+          <div class="char-avatar">🔮</div>
+          <h3 class="char-name">Wizard</h3>
+          <div class="char-role">Support &bull; Decoder</div>
+          <div class="char-stats">
+            <div class="stat">
+              <span class="stat-label">HP</span>
+              <div class="stat-bar"><div class="stat-fill hp-fill" id="hp-wizard" style="width:70%"></div></div>
+              <span class="stat-val" id="hpval-wizard">70</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">INT</span>
+              <div class="stat-bar"><div class="stat-fill int-fill" id="int-wizard" style="width:95%"></div></div>
+              <span class="stat-val">95</span>
+            </div>
+          </div>
+          <div class="char-ability">
+            <span class="ability-label">Ability:</span> Decode Caesar cipher from shared memory barrier puzzle
+          </div>
+          <div class="char-status" id="status-wizard">
+            <span class="status-dot idle"></span> Studying scrolls
+          </div>
+        </div>
+
+        <!-- Rogue -->
+        <div class="char-card rogue" id="card-rogue">
+          <div class="char-glow"></div>
+          <div class="char-pid">PID: <span id="pid-rogue">---</span></div>
+          <div class="char-avatar">🗝️</div>
+          <h3 class="char-name">Rogue</h3>
+          <div class="char-role">Scout &bull; Lockpick</div>
+          <div class="char-stats">
+            <div class="stat">
+              <span class="stat-label">HP</span>
+              <div class="stat-bar"><div class="stat-fill hp-fill" id="hp-rogue" style="width:60%"></div></div>
+              <span class="stat-val" id="hpval-rogue">60</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">DEX</span>
+              <div class="stat-bar"><div class="stat-fill dex-fill" id="dex-rogue" style="width:90%"></div></div>
+              <span class="stat-val">90</span>
+            </div>
+          </div>
+          <div class="char-ability">
+            <span class="ability-label">Ability:</span> Binary search lockpick, collect treasure through semaphore door
+          </div>
+          <div class="char-status" id="status-rogue">
+            <span class="status-dot idle"></span> Sharpening picks
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ DUNGEON MAP ═══════════════ -->
+  <section class="section dungeon-section" id="dungeon">
+    <div class="container">
+      <h2 class="section-title">
+        <span class="section-icon">🏰</span> The Dungeon
+        <span class="section-line"></span>
+      </h2>
+      <p class="section-desc">Four stages of peril — each requiring a different IPC mechanism to overcome</p>
+
+      <!-- Narration Box -->
+      <div class="narration-box" id="narration">
+        <div class="narration-icon">📜</div>
+        <div class="narration-text" id="narration-text">
+          The party stands at the dungeon entrance. Press <strong>Run Dungeon</strong> or <strong>Step Through</strong> to begin the adventure…
+        </div>
+      </div>
+
+      <!-- Dungeon Map -->
+      <div class="dungeon-map">
+        <div class="map-track">
+          <div class="map-progress" id="map-progress"></div>
+        </div>
+
+        <div class="stage-node active" id="stage-0" data-stage="0">
+          <div class="stage-marker">
+            <div class="stage-icon">⚔️</div>
+            <div class="stage-pulse"></div>
+          </div>
+          <div class="stage-label">Enemy</div>
+          <div class="stage-sub">Barbarian attacks</div>
+        </div>
+
+        <div class="stage-node" id="stage-1" data-stage="1">
+          <div class="stage-marker">
+            <div class="stage-icon">🔮</div>
+            <div class="stage-pulse"></div>
+          </div>
+          <div class="stage-label">Barrier</div>
+          <div class="stage-sub">Wizard decodes</div>
+        </div>
+
+        <div class="stage-node" id="stage-2" data-stage="2">
+          <div class="stage-marker">
+            <div class="stage-icon">🗝️</div>
+            <div class="stage-pulse"></div>
+          </div>
+          <div class="stage-label">Trap</div>
+          <div class="stage-sub">Rogue picks lock</div>
+        </div>
+
+        <div class="stage-node" id="stage-3" data-stage="3">
+          <div class="stage-marker">
+            <div class="stage-icon">💎</div>
+            <div class="stage-pulse"></div>
+          </div>
+          <div class="stage-label">Treasure</div>
+          <div class="stage-sub">Semaphore door</div>
+        </div>
+      </div>
+
+      <!-- Stage Detail Panel -->
+      <div class="stage-detail" id="stage-detail">
+        <!-- Stage 0: Enemy -->
+        <div class="detail-panel visible" id="panel-0">
+          <div class="panel-header">
+            <h3>⚔️ Stage 1 — Enemy Encounter</h3>
+            <span class="panel-badge barbarian-bg">Barbarian's Turn</span>
+          </div>
+          <div class="panel-body">
+            <div class="encounter-arena">
+              <div class="arena-entity party-side">
+                <div class="entity-icon" id="barb-fight-icon">⚔️</div>
+                <div class="entity-name">Barbarian</div>
+                <div class="entity-hp-bar"><div class="entity-hp-fill barb-hp" id="barb-arena-hp" style="width:100%"></div></div>
+              </div>
+              <div class="arena-vs" id="arena-vs">VS</div>
+              <div class="arena-entity enemy-side">
+                <div class="entity-icon" id="enemy-icon">🐉</div>
+                <div class="entity-name">Dragon</div>
+                <div class="entity-hp-bar"><div class="entity-hp-fill enemy-hp" id="enemy-arena-hp" style="width:100%"></div></div>
+                <div class="enemy-hp-text">HP: <span id="enemy-hp-val">120</span></div>
+              </div>
+            </div>
+            <div class="shm-panel" id="shm-enemy">
+              <div class="shm-title">📦 Shared Memory — <code>shm_enemy</code></div>
+              <div class="shm-fields">
+                <div class="shm-field">
+                  <span class="shm-key">enemy_hp</span>
+                  <span class="shm-arrow">←</span>
+                  <span class="shm-value" id="shm-enemy-hp">120</span>
+                  <span class="shm-note">read by Barbarian</span>
+                </div>
+                <div class="shm-field">
+                  <span class="shm-key">attack_dmg</span>
+                  <span class="shm-arrow">→</span>
+                  <span class="shm-value" id="shm-attack-dmg">0</span>
+                  <span class="shm-note">written by Barbarian</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage 1: Barrier -->
+        <div class="detail-panel" id="panel-1">
+          <div class="panel-header">
+            <h3>🔮 Stage 2 — Magic Barrier</h3>
+            <span class="panel-badge wizard-bg">Wizard's Turn</span>
+          </div>
+          <div class="panel-body">
+            <div class="cipher-arena">
+              <div class="cipher-label">Caesar Cipher (shift = <span id="cipher-shift">3</span>)</div>
+              <div class="cipher-row">
+                <div class="cipher-block">
+                  <div class="cipher-title">Encrypted</div>
+                  <div class="cipher-text" id="cipher-encrypted">RSHQ VHVDPH</div>
+                </div>
+                <div class="cipher-arrow-box">
+                  <div class="cipher-arrow-anim" id="cipher-arrow">⟶</div>
+                </div>
+                <div class="cipher-block">
+                  <div class="cipher-title">Decoded</div>
+                  <div class="cipher-text decoded" id="cipher-decoded"><span class="cursor-blink">_</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="shm-panel" id="shm-barrier">
+              <div class="shm-title">📦 Shared Memory — <code>shm_barrier</code></div>
+              <div class="shm-fields">
+                <div class="shm-field">
+                  <span class="shm-key">cipher_text</span>
+                  <span class="shm-arrow">←</span>
+                  <span class="shm-value" id="shm-cipher">"RSHQ VHVDPH"</span>
+                  <span class="shm-note">read by Wizard</span>
+                </div>
+                <div class="shm-field">
+                  <span class="shm-key">decoded</span>
+                  <span class="shm-arrow">→</span>
+                  <span class="shm-value" id="shm-decoded">""</span>
+                  <span class="shm-note">written by Wizard</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage 2: Trap -->
+        <div class="detail-panel" id="panel-2">
+          <div class="panel-header">
+            <h3>🗝️ Stage 3 — Lock Trap</h3>
+            <span class="panel-badge rogue-bg">Rogue's Turn</span>
+          </div>
+          <div class="panel-body">
+            <div class="lock-arena">
+              <div class="lock-visual">
+                <div class="lock-icon" id="lock-icon">🔒</div>
+                <div class="lock-target">Target: <span id="lock-target">???</span></div>
+              </div>
+              <div class="binary-search-viz">
+                <div class="bs-title">Binary Search Lockpick</div>
+                <div class="bs-range" id="bs-range"></div>
+                <div class="bs-status">
+                  <span>Low: <strong id="bs-low">1</strong></span>
+                  <span>Mid: <strong id="bs-mid">50</strong></span>
+                  <span>High: <strong id="bs-high">100</strong></span>
+                </div>
+                <div class="bs-guess-log" id="bs-log"></div>
+              </div>
+            </div>
+            <div class="shm-panel" id="shm-trap">
+              <div class="shm-title">📦 Shared Memory — <code>shm_trap</code></div>
+              <div class="shm-fields">
+                <div class="shm-field">
+                  <span class="shm-key">guess</span>
+                  <span class="shm-arrow">→</span>
+                  <span class="shm-value" id="shm-guess">—</span>
+                  <span class="shm-note">written by Rogue</span>
+                </div>
+                <div class="shm-field">
+                  <span class="shm-key">result</span>
+                  <span class="shm-arrow">←</span>
+                  <span class="shm-value" id="shm-result">—</span>
+                  <span class="shm-note">read by Rogue</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage 3: Treasure -->
+        <div class="detail-panel" id="panel-3">
+          <div class="panel-header">
+            <h3>💎 Stage 4 — Treasure Room</h3>
+            <span class="panel-badge treasure-bg">Semaphore Sync</span>
+          </div>
+          <div class="panel-body">
+            <div class="treasure-arena">
+              <div class="sem-door">
+                <div class="door-left" id="door-left">
+                  <div class="door-text">🚪</div>
+                </div>
+                <div class="door-gap" id="door-gap">
+                  <div class="treasure-chest" id="treasure-chest">💎</div>
+                </div>
+                <div class="door-right" id="door-right">
+                  <div class="door-text">🚪</div>
+                </div>
+              </div>
+              <div class="sem-levers">
+                <div class="lever" id="lever-1">
+                  <div class="lever-char">⚔️</div>
+                  <div class="lever-label">Barbarian</div>
+                  <div class="lever-action" id="lever1-action">sem_wait()</div>
+                  <div class="lever-status" id="lever1-status">
+                    <span class="sem-indicator off" id="sem1-ind"></span> Not holding
+                  </div>
+                </div>
+                <div class="lever" id="lever-2">
+                  <div class="lever-char">🔮</div>
+                  <div class="lever-label">Wizard</div>
+                  <div class="lever-action" id="lever2-action">sem_wait()</div>
+                  <div class="lever-status" id="lever2-status">
+                    <span class="sem-indicator off" id="sem2-ind"></span> Not holding
+                  </div>
+                </div>
+              </div>
+              <div class="sem-diagram">
+                <div class="sem-title">Semaphore State</div>
+                <div class="sem-slots">
+                  <div class="sem-slot" id="sem-slot-0">
+                    <div class="sem-slot-label">sem[0]</div>
+                    <div class="sem-slot-val" id="sem-val-0">1</div>
+                  </div>
+                  <div class="sem-slot" id="sem-slot-1">
+                    <div class="sem-slot-label">sem[1]</div>
+                    <div class="sem-slot-val" id="sem-val-1">1</div>
+                  </div>
+                </div>
+                <div class="sem-rogue-status" id="sem-rogue-status">🗝️ Rogue waiting outside…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ IPC LOG ═══════════════ -->
+  <section class="section ipc-section" id="ipc">
+    <div class="container">
+      <h2 class="section-title">
+        <span class="section-icon">📡</span> IPC Message Log
+        <span class="section-line"></span>
+      </h2>
+      <p class="section-desc">Real-time inter-process communication — signals, shared memory ops, and semaphore calls</p>
+      <div class="ipc-log" id="ipc-log">
+        <div class="ipc-entry system">
+          <span class="ipc-time">00:00.000</span>
+          <span class="ipc-badge sys">SYSTEM</span>
+          <span class="ipc-msg">Dungeon visualizer initialized. Awaiting orders…</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ ARCHITECTURE ═══════════════ -->
+  <section class="section arch-section" id="architecture">
+    <div class="container">
+      <h2 class="section-title">
+        <span class="section-icon">🏗️</span> Architecture
+        <span class="section-line"></span>
+      </h2>
+      <p class="section-desc">How the multi-process RPG engine is wired under the hood</p>
+      <div class="arch-grid">
+        <div class="arch-card">
+          <div class="arch-icon">🔀</div>
+          <h3>fork() &amp; exec()</h3>
+          <p><code>game.c</code> is the launcher. It calls <code>fork()</code> three times and uses <code>execl()</code> to replace each child with <code>barbarian</code>, <code>wizard</code>, or <code>rogue</code> binaries. The parent tracks all child PIDs.</p>
+        </div>
+        <div class="arch-card">
+          <div class="arch-icon">📦</div>
+          <h3>Shared Memory</h3>
+          <p>POSIX <code>shm_open()</code> + <code>mmap()</code> creates named shared memory segments. Each dungeon stage uses a dedicated struct so processes can read/write game state without pipes.</p>
+        </div>
+        <div class="arch-card">
+          <div class="arch-icon">📡</div>
+          <h3>Signals</h3>
+          <p><code>kill(pid, SIGUSR1)</code> coordinates turn order. The game launcher signals which character should act next. Handlers registered via <code>sigaction()</code> wake sleeping processes.</p>
+        </div>
+        <div class="arch-card">
+          <div class="arch-icon">🔐</div>
+          <h3>Semaphores</h3>
+          <p>POSIX named semaphores (<code>sem_open</code>) guard the treasure room door. Two party members call <code>sem_wait()</code> to hold levers open while the Rogue calls <code>sem_post()</code> after collecting treasure.</p>
+        </div>
+        <div class="arch-card">
+          <div class="arch-icon">🎮</div>
+          <h3>Game Loop</h3>
+          <p>The parent process loops through dungeon stages, dispatching signals to the appropriate child. Each child reads/writes shared memory, then signals completion back to the parent.</p>
+        </div>
+        <div class="arch-card">
+          <div class="arch-icon">🛡️</div>
+          <h3>Cleanup</h3>
+          <p>On <code>SIGINT</code> or normal exit, the parent calls <code>shm_unlink()</code>, <code>sem_unlink()</code>, and <code>waitpid()</code> to reap children and free all IPC resources cleanly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <span class="footer-logo">⚔️</span>
+          <span class="footer-name">RPG Engine</span>
+          <span class="footer-sep">—</span>
+          <span class="footer-tagline">Multi-Process Dungeon Crawler with POSIX IPC</span>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com" target="_blank" class="footer-link">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+            View on GitHub
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>Built with ❤️ using vanilla HTML, CSS &amp; JavaScript &bull; No frameworks, no build tools</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
